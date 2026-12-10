@@ -31,15 +31,18 @@ export function OverviewHeader({ name }: { name: string }) {
           className={buttonVariants({
             variant: "outline",
             size: "lg",
-            className: "px-3.5",
+            className: "rounded-full px-4",
           })}
         >
-          <Zap aria-hidden />
+          <Zap aria-hidden className="text-[#185ADB]" />
           Start instant lead
         </Link>
         <Link
           href="/dashboard/employees/new"
-          className={buttonVariants({ size: "lg", className: "px-3.5" })}
+          className={buttonVariants({
+            size: "lg",
+            className: "rounded-full px-4",
+          })}
         >
           <Plus aria-hidden />
           New employee

@@ -309,7 +309,7 @@ function InstantLeadsInner() {
                           className={cn(
                             "flex w-full items-center gap-2.5 rounded-lg border px-2.5 py-2 text-left transition-colors",
                             chosen
-                              ? "border-cobalt bg-cobalt-tint/40"
+                              ? "border-black/20 bg-gradient-to-br from-white/95 via-[#eff1f5]/90 to-[#e5e8ee]/88 shadow-[inset_0_1px_0_#ffffff]"
                               : "border-line bg-surface hover:bg-mist",
                           )}
                         >

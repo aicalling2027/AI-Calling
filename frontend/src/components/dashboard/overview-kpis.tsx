@@ -18,7 +18,7 @@ export function OverviewKpis() {
   return (
     <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
       {dashboardKpis.map((kpi) => (
-        <Card key={kpi.id} className="gap-3 bg-surface">
+        <Card key={kpi.id} className="gap-3">
           <CardHeader>
             <CardDescription className="text-[0.68rem] font-semibold tracking-[0.12em] uppercase">
               {kpi.label}
@@ -26,7 +26,7 @@ export function OverviewKpis() {
             <CardAction>
               <span
                 className={cn(
-                  "grid size-9 place-items-center rounded-lg",
+                  "grid size-9 place-items-center rounded-xl shadow-[inset_0_1px_0_rgba(255,255,255,0.65)] transition-transform duration-200 group-hover/card:scale-105",
                   kpi.iconClass,
                 )}
               >

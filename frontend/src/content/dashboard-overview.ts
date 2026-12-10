@@ -42,7 +42,7 @@ export const dashboardKpis: DashboardKpi[] = [
     trend: "up",
     hint: "vs previous 30 days",
     icon: PhoneCall,
-    iconClass: "bg-cobalt-tint text-cobalt-deep",
+    iconClass: "bg-[#DFE8FC] text-[#185ADB] ring-1 ring-[#185ADB]/20",
   },
   {
     id: "answered",
@@ -52,7 +52,7 @@ export const dashboardKpis: DashboardKpi[] = [
     trend: "up",
     hint: "82% answer rate",
     icon: PhoneIncoming,
-    iconClass: "bg-mist text-ink-soft",
+    iconClass: "bg-white/80 text-[#1E293B] ring-1 ring-white",
   },
   {
     id: "leads",
@@ -62,7 +62,7 @@ export const dashboardKpis: DashboardKpi[] = [
     trend: "up",
     hint: "from 4,812 conversations",
     icon: UserPlus,
-    iconClass: "bg-tangerine-tint text-tangerine-ink",
+    iconClass: "bg-[#E0ECFF] text-[#1246B4] ring-1 ring-[#185ADB]/20",
   },
   {
     id: "qualified",
@@ -99,9 +99,9 @@ export const callVolumeSeries: Record<
   "total" | "answered" | "missed",
   { label: string; color: string }
 > = {
-  total: { label: "Total calls", color: "#185adb" },
-  answered: { label: "Answered", color: "#0d2a6b" },
-  missed: { label: "Missed", color: "#ff8a3d" },
+  total: { label: "Total calls", color: "#185ADB" },
+  answered: { label: "Answered", color: "#0D2A6B" },
+  missed: { label: "Missed", color: "#60A5FA" },
 };
 
 export const callVolumeRanges: Record<
@@ -169,21 +169,21 @@ export const busiestHours = [
 export type DonutSlice = { label: string; value: number; color: string };
 
 export const conversationOutcomes: DonutSlice[] = [
-  { label: "Successful", value: 1690, color: "#185adb" },
-  { label: "Lead captured", value: 984, color: "#4f86e8" },
-  { label: "Appointment booked", value: 421, color: "#0d2a6b" },
-  { label: "Interested", value: 612, color: "#ff8a3d" },
-  { label: "Not interested", value: 358, color: "#f6bf9c" },
-  { label: "No answer", value: 512, color: "#c9d3e3" },
-  { label: "Transferred", value: 235, color: "#8fa1b5" },
+  { label: "Successful", value: 1690, color: "#185ADB" },
+  { label: "Lead captured", value: 984, color: "#3B82F6" },
+  { label: "Appointment booked", value: 421, color: "#0D2A6B" },
+  { label: "Interested", value: 612, color: "#60A5FA" },
+  { label: "Not interested", value: 358, color: "#93C5FD" },
+  { label: "No answer", value: 512, color: "#CBD5E1" },
+  { label: "Transferred", value: 235, color: "#64748B" },
 ];
 
 export const conversationSources: DonutSlice[] = [
-  { label: "Bulk campaigns", value: 1942, color: "#185adb" },
-  { label: "Instant leads", value: 1264, color: "#4f86e8" },
-  { label: "Inbound calls", value: 1108, color: "#0d2a6b" },
-  { label: "Google Sheets", value: 312, color: "#ff8a3d" },
-  { label: "Meta lead ads", value: 186, color: "#c9d3e3" },
+  { label: "Bulk campaigns", value: 1942, color: "#185ADB" },
+  { label: "Instant leads", value: 1264, color: "#3B82F6" },
+  { label: "Inbound calls", value: 1108, color: "#0D2A6B" },
+  { label: "Google Sheets", value: 312, color: "#60A5FA" },
+  { label: "Meta lead ads", value: 186, color: "#CBD5E1" },
 ];
 
 export type DashboardAgent = {
@@ -207,7 +207,7 @@ export const dashboardAgents: DashboardAgent[] = [
     name: "Aarav",
     purpose: "Renewals",
     initials: "AR",
-    tone: "bg-cobalt-tint text-cobalt-deep",
+    tone: "bg-[#DFE8FC] text-[#1246B4]",
     status: "Active",
     languages: "Hindi, English",
     voice: "PM-01",
@@ -221,7 +221,7 @@ export const dashboardAgents: DashboardAgent[] = [
     name: "Meera",
     purpose: "Inbound support",
     initials: "MR",
-    tone: "bg-mist text-ink-soft",
+    tone: "bg-white/85 text-[#1E293B]",
     status: "Active",
     languages: "Hindi, Marathi, English",
     voice: "SD-10",
@@ -235,7 +235,7 @@ export const dashboardAgents: DashboardAgent[] = [
     name: "Kabir",
     purpose: "Lead qualification",
     initials: "KB",
-    tone: "bg-tangerine-tint text-tangerine-ink",
+    tone: "bg-[#E0ECFF] text-[#185ADB]",
     status: "Paused",
     languages: "English, Tamil",
     voice: "SD-20",
@@ -262,7 +262,7 @@ export const attentionItems: AttentionItem[] = [
     detail: "Provider errors between 9:10 and 9:40. The retry queue has cleared.",
     href: "/dashboard/conversations",
     icon: PhoneOff,
-    iconClass: "bg-tangerine-tint text-tangerine-ink",
+    iconClass: "bg-[#DFE8FC] text-[#1246B4]",
   },
   {
     id: "low-credits",
@@ -278,7 +278,7 @@ export const attentionItems: AttentionItem[] = [
     detail: "+91 80199 52233 cannot place outbound calls until KYC clears.",
     href: "/dashboard/phone-numbers",
     icon: Hash,
-    iconClass: "bg-mist text-ink-soft",
+    iconClass: "bg-white/80 text-[#334155]",
   },
   {
     id: "follow-ups",
@@ -286,7 +286,7 @@ export const attentionItems: AttentionItem[] = [
     detail: "Six of them come from the HDFC renewals campaign.",
     href: "/dashboard/leads",
     icon: CalendarClock,
-    iconClass: "bg-cobalt-tint text-cobalt-deep",
+    iconClass: "bg-[#E0ECFF] text-[#185ADB]",
   },
 ];
 

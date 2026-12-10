@@ -14,6 +14,7 @@
  */
 
 import * as React from "react";
+import { createPortal } from "react-dom";
 import {
   AnimatePresence,
   MotionConfig,
@@ -119,7 +120,18 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
   const rootRef = React.useRef<HTMLDivElement>(null);
   const triggerRef = React.useRef<HTMLButtonElement>(null);
   const listRef = React.useRef<HTMLDivElement>(null);
+  const panelRef = React.useRef<HTMLDivElement>(null);
   const panelId = React.useId();
+  const isClient = React.useSyncExternalStore(
+    () => () => {},
+    () => true,
+    () => false,
+  );
+  const [panelPos, setPanelPos] = React.useState<{
+    top: number;
+    left: number;
+    minWidth: number;
+  } | null>(null);
 
   const selectedOptions = options.filter((option) =>
     selectedValues.includes(option.value),
@@ -143,10 +155,48 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
     setHovered(null);
   }, []);
 
+  React.useLayoutEffect(() => {
+    if (!open) return;
+
+    function updatePosition() {
+      const trigger = triggerRef.current;
+      if (!trigger) return;
+      const rect = trigger.getBoundingClientRect();
+      const minWidth = Math.max(rect.width, 224);
+      const rawLeft = align === "end" ? rect.right - minWidth : rect.left;
+      const left = Math.max(
+        12,
+        Math.min(rawLeft, window.innerWidth - minWidth - 12),
+      );
+      setPanelPos({
+        top: rect.bottom + 8,
+        left,
+        minWidth,
+      });
+    }
+
+    updatePosition();
+    window.addEventListener("resize", updatePosition);
+    window.addEventListener("scroll", updatePosition, {
+      capture: true,
+      passive: true,
+    });
+    return () => {
+      window.removeEventListener("resize", updatePosition);
+      window.removeEventListener("scroll", updatePosition, true);
+    };
+  }, [open, align]);
+
   React.useEffect(() => {
     if (!open) return;
     const onPointerDown = (event: PointerEvent) => {
-      if (!rootRef.current?.contains(event.target as Node)) close();
+      const target = event.target as Node;
+      if (
+        !rootRef.current?.contains(target) &&
+        !panelRef.current?.contains(target)
+      ) {
+        close();
+      }
     };
     document.addEventListener("pointerdown", onPointerDown);
     return () => document.removeEventListener("pointerdown", onPointerDown);
@@ -251,7 +301,13 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
         }}
         onBlur={(event) => {
           const next = event.relatedTarget as Node | null;
-          if (next && !event.currentTarget.contains(next)) close();
+          if (
+            next &&
+            !rootRef.current?.contains(next) &&
+            !panelRef.current?.contains(next)
+          ) {
+            close();
+          }
         }}
       >
         <button
@@ -271,11 +327,9 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
             }
           }}
           className={cn(
-            "flex w-full items-center justify-between gap-2 rounded-lg border border-line bg-surface text-left outline-none transition-colors",
-            "hover:border-cobalt/30 hover:bg-mist/40",
-            "focus-visible:border-cobalt focus-visible:ring-3 focus-visible:ring-cobalt/15",
-            open && "border-cobalt/40 bg-mist/40",
-            size === "sm" ? "h-8 px-2.5 text-xs" : "h-9 px-3 text-sm",
+            "neumorphic-input flex w-full items-center justify-between gap-2 rounded-full text-left outline-none",
+            open && "ring-3 ring-black/10",
+            size === "sm" ? "h-9 px-3 text-xs" : "h-10 px-3.5 text-sm",
             disabled && "cursor-not-allowed opacity-60",
           )}
         >
@@ -290,7 +344,7 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
           </span>
           <span className="flex shrink-0 items-center gap-1.5">
             {multiple && selectedValues.length > 1 ? (
-              <span className="rounded bg-cobalt-tint px-1.5 py-0.5 text-[10px] font-semibold text-cobalt-deep">
+              <span className="rounded bg-[#e6e8ee] px-1.5 py-0.5 text-[10px] font-semibold text-ink">
                 {selectedValues.length}
               </span>
             ) : null}
@@ -305,21 +359,48 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
           </span>
         </button>
 
-        <AnimatePresence>
-          {open ? (
-            <motion.div
-              key="panel"
-              id={panelId}
-              initial={{ opacity: 0, height: 0 }}
-              animate={{ opacity: 1, height: "auto", transition: panelSpring }}
-              exit={{ opacity: 0, height: 0, transition: panelSpring }}
-              style={{ transformOrigin: "top" }}
-              className={cn(
-                "absolute top-full z-50 mt-2 w-full min-w-[14rem]",
-                align === "end" ? "right-0" : "left-0",
-              )}
-            >
-              <div className="overflow-hidden rounded-xl border border-line bg-surface shadow-[0_24px_60px_-24px_rgba(13,42,107,0.35)]">
+        {isClient
+          ? createPortal(
+              <AnimatePresence>
+                {open && panelPos ? (
+                  <motion.div
+                    ref={panelRef}
+                    key="panel"
+                    id={panelId}
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{
+                      opacity: 1,
+                      height: "auto",
+                      transition: panelSpring,
+                    }}
+                    exit={{ opacity: 0, height: 0, transition: panelSpring }}
+                    style={{
+                      transformOrigin: "top",
+                      position: "fixed",
+                      top: panelPos.top,
+                      left: panelPos.left,
+                      minWidth: panelPos.minWidth,
+                      zIndex: 95,
+                    }}
+                    onKeyDown={(event) => {
+                      if (event.key === "Escape") {
+                        event.stopPropagation();
+                        close();
+                        triggerRef.current?.focus();
+                      }
+                    }}
+                    onBlur={(event) => {
+                      const next = event.relatedTarget as Node | null;
+                      if (
+                        next &&
+                        !rootRef.current?.contains(next) &&
+                        !panelRef.current?.contains(next)
+                      ) {
+                        close();
+                      }
+                    }}
+                  >
+                    <div className="neumorphic-card overflow-hidden rounded-[22px] p-1">
                 <motion.div
                   role="listbox"
                   aria-label={label}
@@ -328,7 +409,7 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
                   initial="hidden"
                   animate="visible"
                   onKeyDown={onListKeyDown}
-                  className="max-h-72 overflow-y-auto p-1"
+                  className="glass-sidebar-scroll max-h-72 overflow-y-auto p-1"
                 >
                   <div ref={listRef} className="relative">
                     {highlight ? (
@@ -341,7 +422,7 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
                           bounce: 0.15,
                           duration: 0.4,
                         }}
-                        className="absolute inset-x-0 rounded-lg bg-mist"
+                        className="absolute inset-x-0 rounded-xl border border-black/10 bg-gradient-to-r from-white/95 via-[#eff1f5]/90 to-[#e5e8ee]/88 shadow-[inset_0_1px_0_#ffffff,0_4px_12px_-4px_rgba(20,32,43,0.14)]"
                       />
                     ) : null}
 
@@ -377,8 +458,10 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
                             onFocus={() => setHovered(option.value)}
                             onClick={() => choose(option)}
                             className={cn(
-                              "relative z-10 flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left outline-none",
-                              isActive || isSelected ? "text-ink" : "text-ink-soft",
+                              "relative z-10 flex w-full items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-transform duration-150 outline-none hover:translate-x-0.5",
+                              isActive || isSelected
+                                ? "text-[#14202B]"
+                                : "text-ink-soft",
                             )}
                           >
                             <Leading option={option} active={isActive} />
@@ -422,14 +505,17 @@ export function CategoryDropdown(props: CategoryDropdownProps) {
                 </motion.div>
 
                 {footer ? (
-                  <div className="border-t border-hairline bg-mist-soft/60 px-3 py-2">
+                  <div className="border-t border-white/70 bg-white/40 px-3 py-2">
                     {footer}
                   </div>
                 ) : null}
               </div>
             </motion.div>
           ) : null}
-        </AnimatePresence>
+        </AnimatePresence>,
+              document.body,
+            )
+          : null}
       </div>
     </MotionConfig>
   );

@@ -10,9 +10,12 @@ export function OverviewSummary() {
       <h2 id="overview-summary-heading" className="sr-only">
         Today at a glance
       </h2>
-      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-xl bg-line ring-1 ring-line sm:grid-cols-3 xl:grid-cols-6">
+      <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-[20px] bg-white/55 shadow-[inset_0_1px_0_rgba(255,255,255,0.85),0_12px_28px_-16px_rgba(20,32,43,0.14)] ring-1 ring-white/80 backdrop-blur-md sm:grid-cols-3 xl:grid-cols-6">
         {dashboardSummary.map((item) => (
-          <div key={item.id} className="bg-surface px-4 py-3">
+          <div
+            key={item.id}
+            className="bg-white/45 px-4 py-3.5 transition-colors duration-200 hover:bg-[#EFF6FF]/80"
+          >
             <dt className="text-[0.65rem] font-semibold tracking-[0.12em] text-ink-soft uppercase">
               {item.label}
             </dt>

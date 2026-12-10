@@ -62,14 +62,14 @@ export function SearchField({
     <div className={cn("relative min-w-0 flex-1 sm:max-w-xs", className)}>
       <Search
         aria-hidden
-        className="pointer-events-none absolute left-2.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft/70"
+        className="pointer-events-none absolute left-3.5 top-1/2 size-4 -translate-y-1/2 text-ink-soft/70"
       />
       <input
         type="search"
         value={value}
         onChange={(event) => onChange(event.target.value)}
         placeholder={placeholder}
-        className="h-9 w-full rounded-lg border border-line bg-surface pl-8 pr-3 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus-visible:border-cobalt focus-visible:ring-3 focus-visible:ring-cobalt/15"
+        className="neumorphic-input h-9 w-full rounded-full pl-9 pr-3.5 text-sm text-ink outline-none placeholder:text-ink-soft/60"
       />
     </div>
   );
@@ -90,7 +90,7 @@ export function FilterPills<T extends string>({
     <div
       role="group"
       aria-label={label}
-      className="flex flex-wrap items-center gap-1 rounded-lg bg-mist p-0.5"
+      className="flex flex-wrap items-center gap-1 rounded-full border border-white/75 bg-white/45 p-0.5 backdrop-blur-md"
     >
       {options.map((option) => {
         const active = option.value === value;
@@ -101,18 +101,18 @@ export function FilterPills<T extends string>({
             aria-pressed={active}
             onClick={() => onChange(option.value)}
             className={cn(
-              "inline-flex h-8 items-center gap-1.5 rounded-md px-2.5 text-xs font-medium transition-colors",
+              "inline-flex h-8 items-center gap-1.5 rounded-full px-3 text-xs font-medium transition-all duration-200",
               active
-                ? "bg-surface text-ink shadow-sm ring-1 ring-line"
-                : "text-ink-soft hover:text-ink",
+                ? "bg-[#185ADB] text-white shadow-[0_2px_10px_rgba(24,90,219,0.35)]"
+                : "text-ink-soft hover:bg-white/60 hover:text-ink",
             )}
           >
             {option.label}
             {typeof option.count === "number" ? (
               <span
                 className={cn(
-                  "rounded px-1 text-[10px]",
-                  active ? "bg-cobalt-tint text-cobalt-deep" : "bg-surface/70 text-ink-soft",
+                  "rounded-full px-1.5 text-[10px]",
+                  active ? "bg-white/25 text-white" : "bg-white/70 text-ink-soft",
                 )}
               >
                 {option.count}
@@ -161,13 +161,13 @@ export function Field({
 }
 
 const controlClass =
-  "w-full rounded-lg border border-line bg-surface px-2.5 text-sm text-ink outline-none transition-colors placeholder:text-ink-soft/60 focus-visible:border-cobalt focus-visible:ring-3 focus-visible:ring-cobalt/15 disabled:cursor-not-allowed disabled:bg-mist/60";
+  "neumorphic-input w-full px-3.5 text-sm text-ink outline-none placeholder:text-ink-soft/60 disabled:cursor-not-allowed disabled:opacity-60";
 
 export function TextInput({
   className,
   ...props
 }: React.InputHTMLAttributes<HTMLInputElement>) {
-  return <input {...props} className={cn(controlClass, "h-9", className)} />;
+  return <input {...props} className={cn(controlClass, "h-10 rounded-full", className)} />;
 }
 
 export function TextArea({
@@ -177,7 +177,7 @@ export function TextArea({
   return (
     <textarea
       {...props}
-      className={cn(controlClass, "min-h-24 py-2 leading-relaxed", className)}
+      className={cn(controlClass, "min-h-24 rounded-2xl py-2.5 leading-relaxed", className)}
     />
   );
 }
@@ -188,7 +188,7 @@ export function SelectInput({
   ...props
 }: React.SelectHTMLAttributes<HTMLSelectElement>) {
   return (
-    <select {...props} className={cn(controlClass, "h-9 pr-8", className)}>
+    <select {...props} className={cn(controlClass, "h-10 rounded-full pr-8", className)}>
       {children}
     </select>
   );
@@ -232,7 +232,7 @@ export function SaveButton({
       onClick={handleClick}
       aria-live="polite"
       className={cn(
-        "inline-flex items-center justify-center gap-1.5 rounded-lg bg-cobalt font-medium text-white transition-colors hover:bg-cobalt-deep focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-cobalt/30 disabled:opacity-60",
+        "btn-fill inline-flex items-center justify-center gap-1.5 rounded-full border border-white/35 bg-gradient-to-b from-[#3B7BF8] via-[#185ADB] to-[#1142A8] font-medium text-white shadow-[inset_0_1.5px_0_rgba(255,255,255,0.65),inset_0_-3px_0_rgba(9,28,74,0.42),0_8px_18px_-4px_rgba(24,90,219,0.5)] focus-visible:outline-none focus-visible:ring-3 focus-visible:ring-[#185ADB]/30 disabled:opacity-60",
         size === "sm" ? "h-8 px-3 text-xs" : "h-9 px-3.5 text-sm",
         className,
       )}
@@ -275,7 +275,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 grid place-items-center bg-cobalt-night/25 p-4 backdrop-blur-[2px]"
+      className="fixed inset-0 z-50 grid place-items-center bg-black/20 p-4 backdrop-blur-[2px]"
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose();
       }}
@@ -284,7 +284,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-xl border border-line bg-surface p-5 shadow-[0_24px_60px_-24px_rgba(13,42,107,0.45)]"
+        className="neumorphic-card max-h-[86vh] w-full max-w-lg overflow-y-auto rounded-[24px] p-6"
       >
         <div className="flex items-start justify-between gap-4">
           <div>
@@ -325,7 +325,7 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-line bg-mist-soft px-6 py-12 text-center">
+    <div className="glass-dashboard-card flex flex-col items-center justify-center rounded-[20px] border border-dashed border-white/80 px-6 py-12 text-center">
       <span className="grid size-10 place-items-center rounded-lg bg-mist text-ink-soft">
         {icon}
       </span>
@@ -348,7 +348,7 @@ export function StatTile({
   badge?: React.ReactNode;
 }) {
   return (
-    <div className="rounded-xl border border-line bg-surface p-4">
+    <div className="glass-dashboard-card rounded-[20px] border border-white/75 p-4">
       <div className="flex items-start justify-between gap-2">
         <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-soft">
           {label}

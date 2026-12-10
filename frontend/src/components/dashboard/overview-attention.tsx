@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 /** "Needs your attention" (PRD Dashboard C). */
 export function OverviewAttention({ className }: { className?: string }) {
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Needs your attention</CardTitle>
         <CardDescription>
@@ -26,7 +26,7 @@ export function OverviewAttention({ className }: { className?: string }) {
           <Link
             key={item.id}
             href={item.href}
-            className="group flex items-start gap-3 rounded-xl border border-line bg-mist-soft px-3 py-2.5 transition-colors hover:border-cobalt-line hover:bg-surface"
+            className="group flex items-start gap-3 rounded-xl border border-white/70 bg-white/45 px-3 py-2.5 shadow-[inset_0_1px_0_rgba(255,255,255,0.75)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#185ADB]/40 hover:bg-[#EFF6FF]/80 hover:shadow-[0_10px_22px_-10px_rgba(24,90,219,0.24)]"
           >
             <span
               className={cn(

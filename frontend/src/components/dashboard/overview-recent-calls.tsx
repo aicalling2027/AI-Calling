@@ -14,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 const SENTIMENT_DOT: Record<RecentCall["sentiment"], string> = {
   Positive: "bg-[#1c7a4c]",
-  Neutral: "bg-cobalt",
+  Neutral: "bg-[#185ADB]",
   Negative: "bg-destructive",
   Unknown: "bg-ink-soft/40",
 };
@@ -22,7 +22,7 @@ const SENTIMENT_DOT: Record<RecentCall["sentiment"], string> = {
 /** "Recent calls" (PRD Dashboard L). */
 export function OverviewRecentCalls({ className }: { className?: string }) {
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Recent calls</CardTitle>
         <CardDescription>
@@ -31,7 +31,7 @@ export function OverviewRecentCalls({ className }: { className?: string }) {
         <CardAction>
           <Link
             href="/dashboard/conversations"
-            className="text-xs font-semibold text-cobalt hover:text-cobalt-deep"
+            className="text-xs font-semibold text-[#185ADB] hover:text-[#1246B4]"
           >
             All conversations
           </Link>
@@ -65,9 +65,12 @@ export function OverviewRecentCalls({ className }: { className?: string }) {
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-line">
+            <tbody className="divide-y divide-white/55">
               {recentCalls.map((call) => (
-                <tr key={call.id}>
+                <tr
+                  key={call.id}
+                  className="transition-colors duration-150 hover:bg-[#EFF6FF]/65"
+                >
                   <td className="py-3 pr-4">
                     <p className="font-medium text-ink">{call.contact}</p>
                     <p className="text-xs text-ink-soft tabular-nums">

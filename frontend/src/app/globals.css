@@ -268,72 +268,173 @@
 
   .btn-primary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold;
-    background-color: var(--cobalt);
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    background: linear-gradient(180deg, #4b8bff 0%, #185adb 50%, #0f3a96 100%);
     color: #ffffff;
-    box-shadow: var(--elevation-button);
+    border: 1px solid rgba(255, 255, 255, 0.45);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.72),
+      inset 0 -4px 0 rgba(9, 28, 74, 0.48),
+      0 12px 24px -6px rgba(24, 90, 219, 0.52),
+      0 4px 0 rgba(13, 42, 107, 0.32);
     transition:
-      background-color 0.2s ease,
-      box-shadow 0.2s ease;
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      filter 0.32s ease;
   }
 
   .btn-primary:hover {
-    background-color: var(--cobalt-deep);
-    box-shadow: 0 10px 24px -8px rgba(24, 90, 219, 0.6);
+    transform: translateY(-3px) scale(1.025);
+    filter: brightness(1.06);
+    box-shadow:
+      inset 0 2px 0 rgba(255, 255, 255, 0.88),
+      inset 0 -4px 0 rgba(9, 28, 74, 0.48),
+      0 18px 34px -6px rgba(24, 90, 219, 0.65),
+      0 5px 0 rgba(13, 42, 107, 0.34);
+  }
+
+  .btn-primary:active {
+    transform: translateY(2px) scale(0.965);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 0 rgba(9, 28, 74, 0.45),
+      0 4px 10px -4px rgba(24, 90, 219, 0.45);
   }
 
   .btn-secondary {
     @apply inline-flex items-center justify-center gap-2 rounded-xl font-semibold;
-    background-color: var(--surface);
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(235, 243, 255, 0.85) 100%
+    );
     color: var(--cobalt);
     border: 1px solid var(--cobalt-line);
+    box-shadow:
+      inset 0 1.5px 0 #ffffff,
+      inset 0 -2.5px 0 rgba(24, 90, 219, 0.16),
+      0 8px 16px -8px rgba(24, 90, 219, 0.24);
     transition:
-      background-color 0.2s ease,
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      background 0.2s ease,
       color 0.2s ease,
-      border-color 0.2s ease;
+      border-color 0.2s ease,
+      box-shadow 0.24s ease;
   }
 
   .btn-secondary:hover {
-    background-color: var(--cobalt-tint);
+    transform: translateY(-2px) scale(1.015);
+    background: linear-gradient(180deg, #ffffff 0%, #dfe8fc 100%);
     color: var(--cobalt-deep);
     border-color: var(--cobalt);
+    box-shadow:
+      inset 0 1.5px 0 #ffffff,
+      inset 0 -2.5px 0 rgba(24, 90, 219, 0.22),
+      0 12px 22px -8px rgba(24, 90, 219, 0.32);
   }
 
-  /* Shared button hover: a tangerine disc that grows out of the pointer — or
-     the centre, on keyboard focus — until it fills the pill. The origin is
-     written to --btn-x / --btn-y / --btn-d by components/ui/button-fill.tsx,
-     so buttons and link-buttons get it from one listener. Variants that are
-     already tangerine pass --btn-fill-color so the fill still contrasts. */
+  /* Glossy 3D glass button with smooth frost-crack + shine sweep hover &
+     glass-shatter click burst (driven by components/ui/button-fill.tsx). */
   .btn-fill {
     position: relative;
     isolation: isolate;
     overflow: hidden;
+    transform-style: preserve-3d;
+    transition:
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.32s ease,
+      filter 0.32s ease;
   }
 
+  /* Top 3D glossy glass highlight + diagonal light sweep on hover */
   .btn-fill::before {
     content: "";
     position: absolute;
-    left: var(--btn-x, 50%);
-    top: var(--btn-y, 50%);
-    width: var(--btn-d, 220%);
-    aspect-ratio: 1;
-    translate: -50% -50%;
-    border-radius: 9999px;
-    background-color: var(--btn-fill-color, var(--tangerine));
-    scale: 0;
-    z-index: -1;
+    inset: 0;
+    border-radius: inherit;
     pointer-events: none;
-    transition: scale 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    z-index: 1;
+    background:
+      linear-gradient(
+        115deg,
+        transparent 0%,
+        transparent 34%,
+        rgba(255, 255, 255, 0.55) 48%,
+        rgba(255, 255, 255, 0.16) 56%,
+        transparent 70%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.52) 0%,
+        rgba(255, 255, 255, 0.14) 44%,
+        rgba(255, 255, 255, 0) 60%
+      );
+    background-size: 230% 100%, 100% 100%;
+    background-position: 120% 0, 0 0;
+    opacity: 0.85;
+    transition:
+      background-position 0.65s cubic-bezier(0.22, 1, 0.36, 1),
+      opacity 0.3s ease;
+  }
+
+  /* Dual-tone ice/crystal fracture pattern visible on both dark and light glass buttons */
+  .btn-fill::after,
+  .btn-primary::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0;
+    transform: scale(0.96);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 220 64' preserveAspectRatio='none'%3E%3Cg stroke='%23185adb' stroke-opacity='0.35' stroke-width='1.5' fill='none' stroke-linecap='round'%3E%3Cpath d='M18 0 L34 22 L22 42 L38 64'/%3E%3Cpath d='M34 22 L62 14 L84 28 L112 18'/%3E%3Cpath d='M84 28 L76 48 L96 64'/%3E%3Cpath d='M148 0 L134 20 L156 36 L142 64'/%3E%3Cpath d='M134 20 L112 18'/%3E%3Cpath d='M156 36 L186 24 L208 42'/%3E%3Cpath d='M186 24 L198 0'/%3E%3C/g%3E%3Cg stroke='%23ffffff' stroke-opacity='0.85' stroke-width='1.1' fill='none' stroke-linecap='round'%3E%3Cpath d='M17 0 L33 21 L21 41 L37 64'/%3E%3Cpath d='M33 21 L61 13 L83 27 L111 17'/%3E%3Cpath d='M83 27 L75 47 L95 64'/%3E%3Cpath d='M147 0 L133 19 L155 35 L141 64'/%3E%3Cpath d='M133 19 L111 17'/%3E%3Cpath d='M155 35 L185 23 L207 41'/%3E%3Cpath d='M185 23 L197 0'/%3E%3C/g%3E%3C/svg%3E");
+    background-size: 100% 100%;
+    background-repeat: no-repeat;
+    transition:
+      opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+      transform 0.38s cubic-bezier(0.22, 1, 0.36, 1);
   }
 
   @media (hover: hover) {
+    .btn-fill:hover {
+      transform: translateY(-3px) scale(1.025);
+      filter: brightness(1.05);
+    }
+
     .btn-fill:hover::before {
-      scale: 1;
+      background-position: -30% 0, 0 0;
+      opacity: 1;
+    }
+
+    .btn-fill:hover::after,
+    .btn-primary:hover::after {
+      opacity: 0.95;
+      transform: scale(1);
     }
   }
 
-  /* Keyboard users get the same fill, grown from the centre. */
-  .btn-fill:focus-visible::before {
-    scale: 1;
+  .btn-fill:focus-visible::after,
+  .btn-primary:focus-visible::after {
+    opacity: 0.85;
+    transform: scale(1);
+  }
+
+  .btn-fill:active {
+    transform: translateY(2px) scale(0.965);
+    transition-duration: 0.1s;
+  }
+
+  .btn-shattering {
+    animation: glass-shatter-rebound 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .btn-shattering::after {
+    opacity: 1 !important;
+    transform: scale(1.06) !important;
   }
 
   /* Accent button — tangerine fill with ink text, used sparingly. */
@@ -589,6 +690,226 @@
     background-color: var(--cobalt-night);
     color: #ffffff;
   }
+
+  /* Clear glossy glass capsule matching the Glass Sidebar UI reference. */
+  .glass-sidebar {
+    background:
+      linear-gradient(
+        145deg,
+        rgba(255, 255, 255, 0.34) 0%,
+        rgba(255, 255, 255, 0.08) 38%,
+        rgba(210, 232, 255, 0.1) 68%,
+        rgba(255, 255, 255, 0.22) 100%
+      );
+    -webkit-backdrop-filter: blur(20px) saturate(1.65) contrast(1.04);
+    backdrop-filter: blur(20px) saturate(1.65) contrast(1.04);
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.88),
+      inset 1px 0 0 rgba(255, 255, 255, 0.45),
+      inset 0 -1px 1px rgba(170, 208, 255, 0.32),
+      0 24px 48px -18px rgba(24, 90, 219, 0.18),
+      0 8px 24px -10px rgba(13, 42, 107, 0.1);
+  }
+
+  .glass-sidebar-tooltip {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.72) 0%,
+      rgba(232, 243, 255, 0.58) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.6);
+    backdrop-filter: blur(20px) saturate(1.6);
+    border: 1px solid rgba(255, 255, 255, 0.78);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.9),
+      0 14px 28px -8px rgba(24, 90, 219, 0.18);
+  }
+
+  .glass-sidebar-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: rgba(255, 121, 0, 0.3) transparent;
+  }
+
+  .glass-sidebar-scroll::-webkit-scrollbar {
+    width: 4px;
+  }
+
+  .glass-sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .glass-sidebar-scroll::-webkit-scrollbar-thumb {
+    border-radius: 9999px;
+    background-color: rgba(255, 121, 0, 0.25);
+  }
+
+  .glass-sidebar-scroll::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 121, 0, 0.55);
+  }
+
+  /* Frosted neutral silver-white glass cards for every dashboard section. */
+  .glass-dashboard-card,
+  #dashboard-content :is(section, article).rounded-xl,
+  #dashboard-content :is(div, label).rounded-xl.border,
+  #dashboard-content div.rounded-2xl.border {
+    position: relative;
+    isolation: isolate;
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.76) 0%,
+      rgba(244, 245, 248, 0.64) 55%,
+      rgba(234, 236, 240, 0.72) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    border-color: rgba(255, 255, 255, 0.82);
+    box-shadow:
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.94),
+      inset 0 -1px 0 rgba(20, 32, 43, 0.06),
+      0 14px 32px -16px rgba(20, 32, 43, 0.14);
+    transition:
+      transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+      border-color 0.25s ease,
+      box-shadow 0.25s ease,
+      background 0.25s ease;
+  }
+
+  .glass-dashboard-card::before,
+  #dashboard-content :is(section, article).rounded-xl::before,
+  #dashboard-content :is(div, label).rounded-xl.border::before,
+  #dashboard-content div.rounded-2xl.border::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border-radius: inherit;
+    pointer-events: none;
+    opacity: 0;
+    background: linear-gradient(
+      130deg,
+      rgba(255, 255, 255, 0.56) 0%,
+      rgba(232, 234, 239, 0.26) 48%,
+      rgba(255, 255, 255, 0.38) 100%
+    );
+    transition: opacity 0.25s ease;
+  }
+
+  @media (hover: hover) {
+    .glass-dashboard-card:hover,
+    #dashboard-content :is(section, article).rounded-xl:hover,
+    #dashboard-content div.rounded-2xl.border:hover {
+      transform: translateY(-2px);
+    }
+
+    .glass-dashboard-card:hover,
+    #dashboard-content :is(section, article).rounded-xl:hover,
+    #dashboard-content :is(div, label).rounded-xl.border:hover,
+    #dashboard-content div.rounded-2xl.border:hover {
+      border-color: rgba(20, 32, 43, 0.18);
+      box-shadow:
+        inset 0 1.5px 0 #ffffff,
+        inset 0 0 0 1px rgba(255, 255, 255, 0.65),
+        0 20px 42px -16px rgba(20, 32, 43, 0.16),
+        0 10px 24px -10px rgba(20, 32, 43, 0.1);
+    }
+
+    .glass-dashboard-card:hover::before,
+    #dashboard-content :is(section, article).rounded-xl:hover::before,
+    #dashboard-content :is(div, label).rounded-xl.border:hover::before,
+    #dashboard-content div.rounded-2xl.border:hover::before {
+      opacity: 1;
+    }
+  }
+
+  .glass-dashboard-card:has([aria-expanded="true"], :focus-within),
+  #dashboard-content :is(section, article).rounded-xl:has([aria-expanded="true"], :focus-within),
+  #dashboard-content :is(div, label).rounded-xl.border:has([aria-expanded="true"], :focus-within) {
+    z-index: 35;
+  }
+
+  /* 3D Neumorphic form cards & carved inset inputs — unified neutral silver-white */
+  .neumorphic-card,
+  #dashboard-content :is(section, article, form).rounded-xl:has(form, input:not([type="checkbox"]):not([type="file"]):not([type="search"]), textarea, select, [aria-haspopup="listbox"], [role="radiogroup"]),
+  #dashboard-content div.rounded-xl.border:has(form, input:not([type="checkbox"]):not([type="file"]):not([type="search"]), textarea, select, [aria-haspopup="listbox"]) {
+    background: linear-gradient(
+      145deg,
+      rgba(255, 255, 255, 0.78) 0%,
+      rgba(244, 245, 248, 0.68) 55%,
+      rgba(234, 236, 240, 0.74) 100%
+    );
+    -webkit-backdrop-filter: blur(20px) saturate(1.2);
+    backdrop-filter: blur(20px) saturate(1.2);
+    border: 1px solid rgba(255, 255, 255, 0.84);
+    box-shadow:
+      10px 10px 24px rgba(176, 180, 188, 0.45),
+      -10px -10px 24px rgba(255, 255, 255, 0.94),
+      inset 0 1.5px 0 rgba(255, 255, 255, 0.92);
+  }
+
+  @media (hover: hover) {
+    .neumorphic-card:hover,
+    #dashboard-content :is(section, article, form).rounded-xl:has(form, input:not([type="checkbox"]):not([type="file"]):not([type="search"]), textarea, select, [aria-haspopup="listbox"], [role="radiogroup"]):hover,
+    #dashboard-content div.rounded-xl.border:has(form, input:not([type="checkbox"]):not([type="file"]):not([type="search"]), textarea, select, [aria-haspopup="listbox"]):hover {
+      border-color: rgba(20, 32, 43, 0.18);
+      box-shadow:
+        14px 14px 30px rgba(170, 174, 182, 0.52),
+        -12px -12px 26px #ffffff,
+        inset 0 1.5px 0 #ffffff;
+    }
+  }
+
+  .neumorphic-input,
+  #dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, select) {
+    background: rgba(240, 242, 245, 0.92);
+    border: 1px solid rgba(255, 255, 255, 0.76);
+    box-shadow:
+      inset 5px 5px 10px rgba(182, 186, 194, 0.56),
+      inset -5px -5px 10px rgba(255, 255, 255, 0.98);
+    transition:
+      box-shadow 0.24s ease,
+      border-color 0.24s ease,
+      background-color 0.24s ease;
+  }
+
+  #dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), select) {
+    border-radius: 9999px;
+  }
+
+  #dashboard-content textarea {
+    border-radius: 16px;
+  }
+
+  .neumorphic-input:hover,
+  #dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, select):hover {
+    background: rgba(246, 247, 249, 0.96);
+    box-shadow:
+      inset 6px 6px 12px rgba(176, 180, 188, 0.62),
+      inset -6px -6px 12px #ffffff;
+  }
+
+  .neumorphic-input:focus,
+  .neumorphic-input:focus-visible,
+  #dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, select):focus,
+  #dashboard-content :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]), textarea, select):focus-visible {
+    outline: none;
+    border-color: rgba(20, 32, 43, 0.28);
+    background: rgba(255, 255, 255, 0.98);
+    box-shadow:
+      inset 6px 6px 12px rgba(172, 176, 184, 0.64),
+      inset -6px -6px 12px #ffffff,
+      0 0 0 3px rgba(20, 32, 43, 0.08);
+  }
+
+  #dashboard-content input[type="checkbox"],
+  #dashboard-content input[type="radio"] {
+    accent-color: #14202b;
+  }
+
+  #dashboard-content select option {
+    background-color: #f3f4f6;
+    color: #14202b;
+  }
 }
 
 @keyframes aotms-halo {
@@ -612,6 +933,25 @@
   }
   50% {
     transform: scaleY(1);
+  }
+}
+
+@keyframes glass-shatter-rebound {
+  0% {
+    transform: translateY(2px) scale(0.94);
+    filter: brightness(1.26);
+  }
+  38% {
+    transform: translateY(-3px) scale(1.045);
+    filter: brightness(1.1);
+  }
+  72% {
+    transform: translateY(0) scale(0.99);
+    filter: brightness(1.02);
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    filter: brightness(1);
   }
 }
 

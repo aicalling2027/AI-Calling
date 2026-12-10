@@ -37,15 +37,21 @@ def _engine_kwargs() -> dict[str, Any]:
         # warning; recycling below that window keeps the first query after a
         # sleep from hitting a dead socket.
         kwargs["pool_recycle"] = 1800
-        connect_args: dict[str, Any] = {
-            "connect_timeout": 10,
-            "application_name": "ownai-backend",
-        }
-        if settings.is_pooled_postgres:
-            # Supavisor/pgbouncer in transaction mode reuses server sessions, so
-            # psycopg's server-side prepared statements must be disabled.
-            connect_args["prepare_threshold"] = None
-        kwargs["connect_args"] = connect_args
+        if settings.database_url.startswith("postgresql+pg8000://"):
+            connect_args: dict[str, Any] = {"timeout": 10}
+            if "@localhost" not in settings.database_url and "@127.0.0.1" not in settings.database_url:
+                connect_args["ssl_context"] = True
+            kwargs["connect_args"] = connect_args
+        else:
+            connect_args = {
+                "connect_timeout": 10,
+                "application_name": "ownai-backend",
+            }
+            if settings.is_pooled_postgres:
+                # Supavisor/pgbouncer in transaction mode reuses server sessions, so
+                # psycopg's server-side prepared statements must be disabled.
+                connect_args["prepare_threshold"] = None
+            kwargs["connect_args"] = connect_args
     return kwargs
 
 

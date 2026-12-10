@@ -296,12 +296,12 @@ function TalkInner() {
                     value={draft}
                     onChange={(event) => setDraft(event.target.value)}
                     placeholder="Reply as the customer…"
-                    className="h-9 flex-1 rounded-lg border border-line bg-surface px-3 text-sm text-ink outline-none focus-visible:border-cobalt focus-visible:ring-3 focus-visible:ring-cobalt/15"
+                    className="neumorphic-input h-10 flex-1 rounded-full px-4 text-sm text-ink outline-none"
                   />
                   <button
                     type="submit"
                     disabled={!draft.trim()}
-                    className="inline-flex size-9 items-center justify-center rounded-lg bg-cobalt text-white transition-colors hover:bg-cobalt-deep disabled:opacity-40"
+                    className="btn-fill inline-flex size-10 items-center justify-center rounded-full border border-white/45 bg-gradient-to-b from-[#4B8BFF] via-[#185ADB] to-[#0F3A96] text-white shadow-[inset_0_2px_0_rgba(255,255,255,0.72),inset_0_-3px_0_rgba(9,28,74,0.45),0_8px_18px_-4px_rgba(24,90,219,0.5)] disabled:opacity-40"
                     aria-label="Send message"
                   >
                     <Send className="size-4" />

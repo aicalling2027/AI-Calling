@@ -21,12 +21,12 @@ const STATUS_VARIANT = {
 } as const;
 
 const ROW_ACTION =
-  "inline-flex h-7 items-center rounded-lg px-2.5 text-xs font-medium text-ink-soft ring-1 ring-line ring-inset transition-colors hover:bg-mist hover:text-ink";
+  "inline-flex h-7 items-center rounded-full px-2.5 text-xs font-medium text-ink-soft bg-white/55 ring-1 ring-white/80 ring-inset transition-all duration-200 hover:bg-[#DFE8FC] hover:text-[#185ADB] hover:ring-[#185ADB]/35";
 
 /** "Your AI employees" (PRD Dashboard B). */
 export function OverviewAgents({ className }: { className?: string }) {
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Your AI employees</CardTitle>
         <CardDescription>
@@ -35,17 +35,17 @@ export function OverviewAgents({ className }: { className?: string }) {
         <CardAction>
           <Link
             href="/dashboard/employees"
-            className="text-xs font-semibold text-cobalt hover:text-cobalt-deep"
+            className="text-xs font-semibold text-[#185ADB] hover:text-[#1246B4]"
           >
             View all
           </Link>
         </CardAction>
       </CardHeader>
-      <CardContent className="flex flex-col divide-y divide-line">
+      <CardContent className="flex flex-col divide-y divide-white/60">
         {dashboardAgents.map((agent) => (
           <div
             key={agent.id}
-            className="flex flex-col gap-3 py-4 first:pt-0 last:pb-0 sm:flex-row sm:items-center"
+            className="-mx-2 flex flex-col gap-3 rounded-xl px-2 py-4 transition-colors duration-200 first:pt-2 last:pb-2 hover:bg-white/45 sm:flex-row sm:items-center"
           >
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <Avatar className={cn("size-10", agent.tone)}>
@@ -78,6 +78,8 @@ export function OverviewAgents({ className }: { className?: string }) {
               </div>
               <Progress
                 value={agent.successRate}
+                className="bg-white/65"
+                barClassName="bg-[#185ADB]"
                 aria-label={`${agent.name} success rate`}
               />
               <p className="text-[0.7rem] text-ink-soft">

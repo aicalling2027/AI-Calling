@@ -11,6 +11,7 @@ import json
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 
 from pydantic import Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -242,6 +243,25 @@ class Settings(BaseSettings):
             if url.startswith(scheme):
                 url = "postgresql+psycopg://" + url[len(scheme) :]
                 break
+        if url.startswith("postgresql+psycopg://"):
+            try:
+                import psycopg  # noqa: F401
+            except ImportError:
+                try:
+                    import pg8000  # noqa: F401
+                except ImportError:
+                    pass
+                else:
+                    # Fall back to pure-Python pg8000 when psycopg's native
+                    # libpq wrapper cannot be loaded (e.g. Application Control).
+                    url = "postgresql+pg8000://" + url[len("postgresql+psycopg://") :]
+                    parts = urlsplit(url)
+                    filtered_qs = [
+                        (k, v) for k, v in parse_qsl(parts.query, keep_blank_values=True)
+                        if k.lower() != "sslmode"
+                    ]
+                    url = urlunsplit(parts._replace(query=urlencode(filtered_qs)))
+                    return url
         if url.startswith("postgresql+psycopg://") and "sslmode=" not in url:
             url += ("&" if "?" in url else "?") + "sslmode=require"
         return url

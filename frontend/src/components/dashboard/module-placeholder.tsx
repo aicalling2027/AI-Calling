@@ -36,7 +36,7 @@ export function ModulePlaceholder({
         </div>
       </header>
 
-      <div className="mt-6 rounded-2xl border border-dashed border-line bg-surface p-10 text-center">
+      <div className="glass-dashboard-card mt-6 rounded-[20px] border border-dashed border-white/80 p-10 text-center">
         <p className="text-sm font-semibold text-ink">Screen not built yet</p>
         <p className="mx-auto mt-1 max-w-md text-sm leading-relaxed text-ink-soft">
           This module is wired into the sidebar, the URL and the page title. Its

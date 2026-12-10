@@ -270,7 +270,7 @@ export default function LeadsPage() {
                               status: event.target.value as LeadStatus,
                             })
                           }
-                          className="h-7 rounded-md border border-line bg-surface px-1 text-[11px] text-ink-soft outline-none focus-visible:border-cobalt"
+                          className="neumorphic-input h-7 rounded-full px-2 text-[11px] text-ink-soft outline-none"
                         >
                           {STATUSES.map((item) => (
                             <option key={item} value={item}>

@@ -13,9 +13,9 @@ export function OverviewQuickActions() {
         <Link
           key={action.id}
           href={action.href}
-          className="inline-flex items-center gap-1.5 rounded-lg bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-soft ring-1 ring-line ring-inset transition-colors hover:bg-mist hover:text-ink"
+          className="inline-flex items-center gap-1.5 rounded-full bg-white/55 px-3 py-1.5 text-xs font-medium text-[#334155] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] ring-1 ring-white/75 backdrop-blur-md transition-all duration-200 ring-inset hover:-translate-y-0.5 hover:bg-[#DFE8FC]/85 hover:text-[#14202B] hover:ring-[#185ADB]/40 hover:shadow-[inset_0_1px_0_#ffffff,0_8px_18px_-6px_rgba(24,90,219,0.25)]"
         >
-          <action.icon aria-hidden className="size-3.5 text-cobalt" />
+          <action.icon aria-hidden className="size-3.5 text-[#185ADB]" />
           {action.label}
         </Link>
       ))}

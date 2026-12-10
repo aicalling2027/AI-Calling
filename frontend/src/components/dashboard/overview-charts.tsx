@@ -45,7 +45,7 @@ const volumeConfig: ChartConfig = {
 };
 
 const hoursConfig: ChartConfig = {
-  calls: { label: "Calls", color: "#185adb" },
+  calls: { label: "Calls", color: "#185ADB" },
 };
 
 const RANGES: CallVolumeRange[] = ["daily", "weekly", "monthly"];
@@ -58,7 +58,7 @@ export function CallsOverTimeCard({ className }: { className?: string }) {
   const { hint, points } = callVolumeRanges[range];
 
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Calls over time</CardTitle>
         <CardDescription>{hint} — total, answered and missed</CardDescription>
@@ -66,7 +66,7 @@ export function CallsOverTimeCard({ className }: { className?: string }) {
           <div
             role="group"
             aria-label="Call volume range"
-            className="inline-flex rounded-lg bg-mist p-0.5"
+            className="inline-flex rounded-full border border-white/75 bg-white/45 p-0.5 backdrop-blur-sm"
           >
             {RANGES.map((option) => (
               <button
@@ -75,10 +75,10 @@ export function CallsOverTimeCard({ className }: { className?: string }) {
                 onClick={() => setRange(option)}
                 aria-pressed={range === option}
                 className={cn(
-                  "rounded-md px-2.5 py-1 text-xs font-medium transition-colors",
+                  "rounded-full px-3 py-1 text-xs font-medium transition-all duration-200",
                   range === option
-                    ? "bg-surface text-ink shadow-sm ring-1 ring-line"
-                    : "text-ink-soft hover:text-ink",
+                    ? "bg-[#185ADB] text-white shadow-[0_2px_8px_rgba(24,90,219,0.38)]"
+                    : "text-ink-soft hover:bg-white/60 hover:text-ink",
                 )}
               >
                 {callVolumeRanges[option].label}
@@ -175,7 +175,7 @@ export function CallsOverTimeCard({ className }: { className?: string }) {
 /** "Busiest hours" (PRD Dashboard H). */
 export function BusiestHoursCard({ className }: { className?: string }) {
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>Busiest hours</CardTitle>
         <CardDescription>The 11am to 3pm window carries the load</CardDescription>
@@ -201,7 +201,7 @@ export function BusiestHoursCard({ className }: { className?: string }) {
               tick={{ fontSize: 10, fill: "var(--ink-soft)" }}
             />
             <YAxis hide />
-            <ChartTooltip cursor={{ fill: "rgba(13, 42, 107, 0.04)" }} />
+            <ChartTooltip cursor={{ fill: "rgba(24, 90, 219, 0.08)" }} />
             <Bar
               dataKey="calls"
               name="Calls"
@@ -237,7 +237,7 @@ function DonutCard({
   const total = slices.reduce((sum, slice) => sum + slice.value, 0);
 
   return (
-    <Card className={cn("bg-surface", className)}>
+    <Card className={className}>
       <CardHeader>
         <CardTitle>{title}</CardTitle>
         <CardDescription>{description}</CardDescription>
@@ -245,7 +245,7 @@ function DonutCard({
       <CardContent className="flex flex-col items-center gap-5 sm:flex-row">
         <div className="relative size-44 shrink-0">
           <ChartContainer
-            config={{ calls: { label: "Calls", color: "#185adb" } }}
+            config={{ calls: { label: "Calls", color: "#185ADB" } }}
             className="size-full"
           >
             <PieChart>

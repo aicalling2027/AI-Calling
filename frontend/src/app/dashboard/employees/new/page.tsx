@@ -217,7 +217,7 @@ export default function NewEmployeePage() {
               onChange={(event) => setPrompt(event.target.value)}
               rows={4}
               aria-label="Employee instruction"
-              className="mt-3 w-full resize-y rounded-lg border border-line bg-surface p-3 text-sm leading-relaxed text-ink outline-none transition-colors focus-visible:border-cobalt focus-visible:bg-surface focus-visible:ring-3 focus-visible:ring-cobalt/15"
+              className="neumorphic-input mt-3 w-full resize-y rounded-2xl p-3.5 text-sm leading-relaxed text-ink outline-none"
             />
             <div className="mt-2 flex flex-wrap items-center gap-2">
               <button

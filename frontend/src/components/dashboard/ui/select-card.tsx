@@ -58,7 +58,7 @@ export function SelectCard({
       <span
         aria-hidden
         className={cn(
-          "pointer-events-none absolute inset-0 z-0 bg-tangerine-tint/60 transition-opacity duration-300",
+          "pointer-events-none absolute inset-0 z-0 bg-gradient-to-br from-white/90 via-[#eceff4]/85 to-[#e2e6ee]/80 shadow-[inset_0_1.5px_0_#ffffff] transition-opacity duration-300",
           selected ? "opacity-100" : "opacity-0",
         )}
       />
