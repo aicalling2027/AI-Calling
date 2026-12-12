@@ -90,7 +90,7 @@ const DropdownMenuSubTrigger = React.forwardRef<
   <DropdownMenuPrimitive.SubTrigger
     ref={ref}
     className={cn(
-      "flex cursor-default touch-manipulation items-center gap-2 rounded-xl px-3 py-2.5 text-sm select-none outline-none transition-all duration-150 sm:py-2",
+      "flex cursor-pointer touch-manipulation items-center gap-2 rounded-xl px-3 py-2.5 text-sm select-none outline-none transition-all duration-150 sm:py-2",
       "hover:bg-gradient-to-r hover:from-white/95 hover:via-[#eff1f5]/90 hover:to-[#e5e8ee]/88 hover:text-[#14202B] hover:ring-1 hover:ring-black/10 hover:shadow-[inset_0_1px_0_#ffffff,0_4px_12px_-4px_rgba(20,32,43,0.14)]",
       "focus:bg-gradient-to-r focus:from-white/95 focus:via-[#eff1f5]/90 focus:to-[#e5e8ee]/88 focus:text-[#14202B]",
       "data-[state=open]:bg-[#e8ebf0]/90 data-[state=open]:text-[#14202B]",
@@ -171,7 +171,7 @@ DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName;
 // This theme maps --accent to brand tangerine (with ink text) and has no
 // --destructive-foreground token, so the destructive variant flips to white.
 const dropdownMenuItemVariants = cva(
-  "relative flex cursor-default touch-manipulation items-center gap-2 rounded-xl px-3 py-2.5 text-sm select-none outline-none transition-all duration-150 sm:py-2",
+  "relative flex cursor-pointer touch-manipulation items-center gap-2 rounded-xl px-3 py-2.5 text-sm select-none outline-none transition-all duration-150 sm:py-2",
   {
     variants: {
       variant: {
@@ -236,7 +236,7 @@ const DropdownMenuCheckboxItem = React.forwardRef<
   <DropdownMenuPrimitive.CheckboxItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default touch-manipulation items-center rounded-xl py-2.5 pr-3 pl-8 text-sm select-none outline-none transition-all duration-150 sm:py-2",
+      "relative flex cursor-pointer touch-manipulation items-center rounded-xl py-2.5 pr-3 pl-8 text-sm select-none outline-none transition-all duration-150 sm:py-2",
       "hover:bg-gradient-to-r hover:from-white/95 hover:via-[#eff1f5]/90 hover:to-[#e5e8ee]/88 hover:text-[#14202B] hover:ring-1 hover:ring-black/10",
       "focus:bg-[#e8ebf0]/90 focus:text-[#14202B]",
       "active:bg-[#e5e8ee] active:text-[#14202B]",
@@ -279,7 +279,7 @@ const DropdownMenuRadioItem = React.forwardRef<
   <DropdownMenuPrimitive.RadioItem
     ref={ref}
     className={cn(
-      "relative flex cursor-default touch-manipulation items-center rounded-xl py-2.5 pr-3 pl-8 text-sm select-none outline-none transition-all duration-150 sm:py-2",
+      "relative flex cursor-pointer touch-manipulation items-center rounded-xl py-2.5 pr-3 pl-8 text-sm select-none outline-none transition-all duration-150 sm:py-2",
       "hover:bg-gradient-to-r hover:from-white/95 hover:via-[#eff1f5]/90 hover:to-[#e5e8ee]/88 hover:text-[#14202B] hover:ring-1 hover:ring-black/10",
       "focus:bg-[#e8ebf0]/90 focus:text-[#14202B]",
       "active:bg-[#e5e8ee] active:text-[#14202B]",

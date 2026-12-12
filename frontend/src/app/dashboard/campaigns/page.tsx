@@ -3,12 +3,14 @@
 import Link from "next/link";
 import * as React from "react";
 import {
+  ArrowLeft,
   Megaphone,
   Pause,
   Play,
   Plus,
   Square,
   Upload,
+  X,
 } from "lucide-react";
 
 import {
@@ -32,6 +34,40 @@ import type { CampaignStatus } from "@/content/workspace";
 
 type Filter = "All" | CampaignStatus;
 
+const WEEKDAYS = ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"] as const;
+type Weekday = (typeof WEEKDAYS)[number];
+
+function formatTime12(time24: string): string {
+  const [hourStr, minStr] = time24.split(":");
+  const hourNum = Number(hourStr);
+  const minNum = Number(minStr);
+  if (Number.isNaN(hourNum) || Number.isNaN(minNum)) return time24;
+  const period = hourNum >= 12 ? "pm" : "am";
+  const hour12 = hourNum % 12 || 12;
+  return minNum === 0
+    ? `${hour12}${period}`
+    : `${hour12}:${String(minNum).padStart(2, "0")}${period}`;
+}
+
+function formatDaySummary(days: Weekday[]): string {
+  if (days.length === WEEKDAYS.length) return "Every day";
+  if (days.length === 0) return "No days";
+  const indices = days.map((d) => WEEKDAYS.indexOf(d));
+  const isContiguous =
+    indices.length >= 3 &&
+    indices.every((idx, pos) => pos === 0 || idx === indices[pos - 1] + 1);
+  if (isContiguous) {
+    return `${days[0]}–${days[days.length - 1]}`;
+  }
+  return days.join(", ");
+}
+
+function formatHolidayDisplay(isoDate: string): string {
+  const [y, m, d] = isoDate.split("-");
+  if (!y || !m || !d) return isoDate;
+  return `${d}-${m}-${y}`;
+}
+
 export default function CampaignsPage() {
   const { campaigns, agents, addCampaign, setCampaignStatus } = useWorkspace();
   const [query, setQuery] = React.useState("");
@@ -40,8 +76,15 @@ export default function CampaignsPage() {
   const [name, setName] = React.useState("");
   const [agentId, setAgentId] = React.useState(agents[0]?.id ?? "");
   const [contacts, setContacts] = React.useState(500);
-  const [schedule, setSchedule] = React.useState("10am – 6pm, Mon–Sat");
+  const [windowStart, setWindowStart] = React.useState("");
+  const [windowEnd, setWindowEnd] = React.useState("");
+  const [callingDays, setCallingDays] = React.useState<Weekday[]>([...WEEKDAYS]);
+  const [holidayInput, setHolidayInput] = React.useState("");
+  const [holidays, setHolidays] = React.useState<string[]>([]);
   const [fileLabel, setFileLabel] = React.useState<string | null>(null);
+  const [csvDropOpen, setCsvDropOpen] = React.useState(false);
+  const [isDraggingCsv, setIsDraggingCsv] = React.useState(false);
+  const [csvError, setCsvError] = React.useState<string | null>(null);
   const [error, setError] = React.useState<string | null>(null);
   const fileRef = React.useRef<HTMLInputElement>(null);
 
@@ -60,9 +103,16 @@ export default function CampaignsPage() {
   const totalLeads = campaigns.reduce((sum, campaign) => sum + campaign.leads, 0);
   const running = campaigns.filter((campaign) => campaign.status === "Running").length;
 
-  const readCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
-    const file = event.target.files?.[0];
-    if (!file) return;
+  const processCsvFile = (file: File) => {
+    const isCsv =
+      file.name.toLowerCase().endsWith(".csv") ||
+      file.type === "text/csv" ||
+      file.type === "application/vnd.ms-excel";
+    if (!isCsv) {
+      setCsvError("Please select or drop a valid .csv file.");
+      return;
+    }
+
     const reader = new FileReader();
     reader.onload = () => {
       const lines = String(reader.result ?? "")
@@ -70,9 +120,39 @@ export default function CampaignsPage() {
         .filter((line) => line.trim().length > 0);
       setContacts(Math.max(1, lines.length - 1));
       setFileLabel(file.name);
-      event.target.value = "";
+      setCsvError(null);
+      setIsDraggingCsv(false);
+      setCsvDropOpen(false);
     };
     reader.readAsText(file);
+  };
+
+  const readCsv = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    processCsvFile(file);
+    event.target.value = "";
+  };
+
+  const toggleDay = (day: Weekday) => {
+    setCallingDays((prev) => {
+      const next = prev.includes(day)
+        ? prev.filter((d) => d !== day)
+        : [...prev, day];
+      return WEEKDAYS.filter((d) => next.includes(d));
+    });
+  };
+
+  const addHoliday = () => {
+    if (!holidayInput) return;
+    setHolidays((prev) =>
+      prev.includes(holidayInput) ? prev : [...prev, holidayInput].sort(),
+    );
+    setHolidayInput("");
+  };
+
+  const removeHoliday = (dateToRemove: string) => {
+    setHolidays((prev) => prev.filter((item) => item !== dateToRemove));
   };
 
   const create = () => {
@@ -84,9 +164,34 @@ export default function CampaignsPage() {
       setError("Add at least one contact.");
       return;
     }
+    if (callingDays.length === 0) {
+      setError("Select at least one calling day.");
+      return;
+    }
+
+    const timePart =
+      windowStart && windowEnd
+        ? `${formatTime12(windowStart)} – ${formatTime12(windowEnd)}`
+        : windowStart
+          ? `From ${formatTime12(windowStart)}`
+          : windowEnd
+            ? `Until ${formatTime12(windowEnd)}`
+            : "Anytime";
+    const dayPart = formatDaySummary(callingDays);
+    const holidayPart =
+      holidays.length > 0
+        ? ` · ${holidays.length} holiday${holidays.length === 1 ? "" : "s"} excluded`
+        : "";
+    const schedule = `${timePart}, ${dayPart}${holidayPart}`;
+
     addCampaign({ name: name.trim(), agentId, contacts, schedule });
     setName("");
     setContacts(500);
+    setWindowStart("");
+    setWindowEnd("");
+    setCallingDays([...WEEKDAYS]);
+    setHolidayInput("");
+    setHolidays([]);
     setFileLabel(null);
     setError(null);
     setOpen(false);
@@ -272,87 +377,319 @@ export default function CampaignsPage() {
 
       <Modal
         open={open}
-        onClose={() => setOpen(false)}
-        title="New campaign"
-        description="Contacts are dialled in order, one at a time, inside your calling window."
+        onClose={() => {
+          setOpen(false);
+          setCsvDropOpen(false);
+          setIsDraggingCsv(false);
+          setCsvError(null);
+        }}
+        title={csvDropOpen ? "Upload CSV" : "New campaign"}
+        description={
+          csvDropOpen
+            ? "Drag and drop your CSV contact list (name, phone) or select a file."
+            : "Contacts are dialled in order, one at a time, inside your calling window."
+        }
         footer={
-          <>
+          csvDropOpen ? (
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={() => {
+                setCsvDropOpen(false);
+                setIsDraggingCsv(false);
+                setCsvError(null);
+              }}
               className={buttonVariants({ variant: "outline" })}
             >
-              Cancel
+              <ArrowLeft className="size-3.5" aria-hidden />
+              Back to campaign
             </button>
-            <button type="button" onClick={create} className={buttonVariants()}>
-              Create campaign
-            </button>
-          </>
+          ) : (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  setCsvDropOpen(false);
+                }}
+                className={buttonVariants({ variant: "outline" })}
+              >
+                Cancel
+              </button>
+              <button type="button" onClick={create} className={buttonVariants()}>
+                Create campaign
+              </button>
+            </>
+          )
         }
       >
-        <Field label="Campaign name" htmlFor="campaign-name">
-          <TextInput
-            id="campaign-name"
-            value={name}
-            onChange={(event) => setName(event.target.value)}
-            placeholder="Diwali offer · Pune"
-          />
-        </Field>
-        <Field label="Employee" htmlFor="campaign-agent">
-          <SelectInput
-            id="campaign-agent"
-            value={agentId}
-            onChange={(event) => setAgentId(event.target.value)}
-          >
-            {agents.map((agent) => (
-              <option key={agent.id} value={agent.id}>
-                {agent.name} · {agent.purpose}
-              </option>
-            ))}
-          </SelectInput>
-        </Field>
-        <Field
-          label="Contacts"
-          hint="Upload a CSV (name, phone) or type the count."
-          htmlFor="campaign-contacts"
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".csv,text/csv"
+          onChange={readCsv}
+          className="sr-only"
+        />
+
+        {csvDropOpen ? (
+          <div className="space-y-3 py-1">
+            <div
+              role="button"
+              tabIndex={0}
+              aria-label="Drag and drop your CSV file, or click to browse"
+              onClick={() => fileRef.current?.click()}
+              onKeyDown={(event) => {
+                if (event.key === "Enter" || event.key === " ") {
+                  event.preventDefault();
+                  fileRef.current?.click();
+                }
+              }}
+              onDragEnter={(event) => {
+                event.preventDefault();
+                setIsDraggingCsv(true);
+              }}
+              onDragOver={(event) => {
+                event.preventDefault();
+                setIsDraggingCsv(true);
+              }}
+              onDragLeave={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node)) {
+                  setIsDraggingCsv(false);
+                }
+              }}
+              onDrop={(event) => {
+                event.preventDefault();
+                setIsDraggingCsv(false);
+                const dropped = event.dataTransfer.files?.[0];
+                if (dropped) {
+                  processCsvFile(dropped);
+                }
+              }}
+              className={
+                isDraggingCsv
+                  ? "glass-dashboard-card flex min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#185ADB] bg-[#EFF6FF]/75 px-6 py-8 text-center transition-all"
+                  : "glass-dashboard-card flex min-h-[240px] cursor-pointer flex-col items-center justify-center rounded-2xl border-2 border-dashed border-[#14202B]/20 px-6 py-8 text-center transition-all hover:border-[#185ADB]/50"
+              }
+            >
+              <span className="grid size-12 place-items-center rounded-full bg-gradient-to-b from-white via-[#F4F8FF] to-[#DCE8FF] text-[#185ADB] ring-1 ring-[#185ADB]/20 shadow-[inset_0_1.5px_0_#ffffff,0_6px_14px_-6px_rgba(24,90,219,0.28)]">
+                <Upload className="size-5" aria-hidden />
+              </span>
+              <p className="mt-4 text-sm font-semibold text-ink">
+                Drag and drop your CSV file
+              </p>
+              <p className="mt-1 text-xs text-ink-soft">or click to browse</p>
+              <button
+                type="button"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  fileRef.current?.click();
+                }}
+                className={buttonVariants({ size: "lg", className: "mt-4" })}
+              >
+                Select CSV File
+              </button>
+            </div>
+
+            {csvError ? (
+              <p role="alert" className="text-center text-xs text-destructive">
+                {csvError}
+              </p>
+            ) : fileLabel ? (
+              <p className="text-center text-xs text-ink-soft">
+                Current file: <span className="font-medium text-ink">{fileLabel}</span> ({contacts}{" "}
+                contacts)
+              </p>
+            ) : null}
+          </div>
+        ) : (
+          <>
+            <Field label="Campaign name" htmlFor="campaign-name">
+              <TextInput
+                id="campaign-name"
+                value={name}
+                onChange={(event) => setName(event.target.value)}
+                placeholder="Diwali offer · Pune"
+              />
+            </Field>
+            <Field label="Employee" htmlFor="campaign-agent">
+              <SelectInput
+                id="campaign-agent"
+                value={agentId}
+                onChange={(event) => setAgentId(event.target.value)}
+              >
+                {agents.map((agent) => (
+                  <option key={agent.id} value={agent.id}>
+                    {agent.name} · {agent.purpose}
+                  </option>
+                ))}
+              </SelectInput>
+            </Field>
+            <Field
+              label="Contacts"
+              hint="Upload a CSV (name, phone) or type the count."
+              htmlFor="campaign-contacts"
+            >
+              <div className="flex gap-2">
+                <TextInput
+                  id="campaign-contacts"
+                  type="number"
+                  min={1}
+                  value={contacts}
+                  onChange={(event) => setContacts(Number(event.target.value))}
+                />
+                <button
+                  type="button"
+                  onClick={() => {
+                    setCsvError(null);
+                    setCsvDropOpen(true);
+                  }}
+                  className={buttonVariants({ variant: "outline", size: "lg" })}
+                >
+                  <Upload className="size-3.5" aria-hidden />
+                  CSV
+                </button>
+              </div>
+            </Field>
+            {fileLabel ? (
+              <p className="rounded-lg bg-mist px-2.5 py-1.5 text-[11px] text-ink-soft">
+                Loaded {fileLabel} · {contacts} contacts detected
+              </p>
+            ) : null}
+        {/* Section 1: Calling window hours */}
+        <section
+          aria-labelledby="campaign-calling-window-label"
+          className="glass-dashboard-card space-y-2 rounded-2xl border p-3.5"
         >
-          <div className="flex gap-2">
-            <TextInput
-              id="campaign-contacts"
-              type="number"
-              min={1}
-              value={contacts}
-              onChange={(event) => setContacts(Number(event.target.value))}
-            />
+          <span
+            id="campaign-calling-window-label"
+            className="block text-xs font-semibold text-ink"
+          >
+            Calling window
+          </span>
+          <div className="flex items-center gap-2.5">
             <input
-              ref={fileRef}
-              type="file"
-              accept=".csv,text/csv"
-              onChange={readCsv}
-              className="sr-only"
+              id="campaign-window-start"
+              type="time"
+              aria-label="Calling window start time"
+              value={windowStart}
+              onChange={(event) => setWindowStart(event.target.value)}
+              className="neumorphic-input h-10 min-w-0 flex-1 rounded-full px-4 text-sm text-ink outline-none sm:max-w-[175px]"
+            />
+            <span className="shrink-0 text-xs font-medium text-ink-soft">to</span>
+            <input
+              id="campaign-window-end"
+              type="time"
+              aria-label="Calling window end time"
+              value={windowEnd}
+              onChange={(event) => setWindowEnd(event.target.value)}
+              className="neumorphic-input h-10 min-w-0 flex-1 rounded-full px-4 text-sm text-ink outline-none sm:max-w-[175px]"
+            />
+          </div>
+          <p className="text-[11px] leading-relaxed text-ink-soft">
+            Only dial between these hours (campaign timezone). Leave empty to dial anytime.
+          </p>
+        </section>
+
+        {/* Section 2: Calling days */}
+        <section
+          aria-labelledby="campaign-calling-days-label"
+          className="glass-dashboard-card space-y-2 rounded-2xl border p-3.5"
+        >
+          <span
+            id="campaign-calling-days-label"
+            className="block text-xs font-semibold text-ink"
+          >
+            Calling days
+          </span>
+          <div
+            role="group"
+            aria-label="Calling days"
+            className="grid grid-cols-7 gap-1.5"
+          >
+            {WEEKDAYS.map((day) => {
+              const selected = callingDays.includes(day);
+              return (
+                <button
+                  key={day}
+                  type="button"
+                  aria-pressed={selected}
+                  onClick={() => toggleDay(day)}
+                  className={
+                    selected
+                      ? "inline-flex h-9 items-center justify-center rounded-xl border border-white/90 bg-gradient-to-b from-white via-[#F4F8FF]/90 to-[#DCE8FF]/85 px-1 text-xs font-semibold text-ink ring-1 ring-[#185ADB]/25 shadow-[inset_0_1.5px_0_#ffffff,inset_0_-2px_0_rgba(24,90,219,0.16),0_6px_14px_-6px_rgba(24,90,219,0.22)] transition-all hover:text-[#185ADB]"
+                      : "inline-flex h-9 items-center justify-center rounded-xl border border-black/10 bg-[#e6e9ef]/70 px-1 text-xs font-medium text-ink-soft/75 shadow-[inset_3px_3px_6px_rgba(182,186,194,0.45),inset_-3px_-3px_6px_rgba(255,255,255,0.88)] transition-all hover:text-ink"
+                  }
+                >
+                  {day}
+                </button>
+              );
+            })}
+          </div>
+          <p className="text-[11px] leading-relaxed text-ink-soft">
+            {callingDays.length === WEEKDAYS.length
+              ? "Dials any day of the week."
+              : callingDays.length === 0
+                ? "Select at least one day of the week."
+                : `Dials ${formatDaySummary(callingDays)}.`}
+          </p>
+        </section>
+
+        {/* Section 3: Holidays — never call on */}
+        <section
+          aria-labelledby="campaign-holidays-label"
+          className="glass-dashboard-card space-y-2 rounded-2xl border p-3.5"
+        >
+          <label
+            id="campaign-holidays-label"
+            htmlFor="campaign-holiday-date"
+            className="block text-xs font-semibold text-ink"
+          >
+            Holidays — never call on
+          </label>
+          <div className="flex items-center gap-2">
+            <input
+              id="campaign-holiday-date"
+              type="date"
+              value={holidayInput}
+              onChange={(event) => setHolidayInput(event.target.value)}
+              onKeyDown={(event) => {
+                if (event.key === "Enter") {
+                  event.preventDefault();
+                  addHoliday();
+                }
+              }}
+              className="neumorphic-input h-10 min-w-0 flex-1 rounded-full px-4 text-sm text-ink outline-none"
             />
             <button
               type="button"
-              onClick={() => fileRef.current?.click()}
-              className="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-lg border border-line bg-surface px-2.5 text-xs font-medium text-ink-soft transition-colors hover:text-ink"
+              onClick={addHoliday}
+              disabled={!holidayInput}
+              className={buttonVariants({ variant: "outline", size: "lg" })}
             >
-              <Upload className="size-3.5" />
-              CSV
+              <Plus className="size-3.5" aria-hidden />
+              Add
             </button>
           </div>
-        </Field>
-        {fileLabel ? (
-          <p className="rounded-lg bg-mist px-2.5 py-1.5 text-[11px] text-ink-soft">
-            Loaded {fileLabel} · {contacts} contacts detected
-          </p>
-        ) : null}
-        <Field label="Calling window" htmlFor="campaign-schedule">
-          <TextInput
-            id="campaign-schedule"
-            value={schedule}
-            onChange={(event) => setSchedule(event.target.value)}
-          />
-        </Field>
+          {holidays.length > 0 ? (
+            <ul className="flex flex-wrap gap-1.5 pt-1" aria-label="Excluded holiday dates">
+              {holidays.map((date) => (
+                <li
+                  key={date}
+                  className="inline-flex items-center gap-1 rounded-full border border-black/10 bg-white/85 px-2.5 py-1 text-[11px] font-medium text-ink shadow-[inset_0_1px_0_#ffffff]"
+                >
+                  <span>{formatHolidayDisplay(date)}</span>
+                  <button
+                    type="button"
+                    onClick={() => removeHoliday(date)}
+                    aria-label={`Remove ${formatHolidayDisplay(date)}`}
+                    className="rounded-full p-0.5 text-ink-soft transition-colors hover:bg-black/5 hover:text-ink"
+                  >
+                    <X className="size-3" />
+                  </button>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </section>
         {error ? (
           <p role="alert" className="text-xs text-destructive">
             {error}
@@ -363,6 +700,8 @@ export default function CampaignsPage() {
           pause at any time.
         </p>
         <Badge variant="outline">5 credits per connected call</Badge>
+          </>
+        )}
       </Modal>
     </div>
   );
