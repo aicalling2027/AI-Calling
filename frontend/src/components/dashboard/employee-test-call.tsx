@@ -478,15 +478,19 @@ export function EmployeeTestCall({ agent }: { agent: Agent }) {
     })();
   };
 
-  const end = () => {
+  const teardownMedia = () => {
     sessionRef.current += 1;
     pausedRef.current = false;
     mutedRef.current = false;
-    setMuted(false);
     cancelRecordRef.current?.();
     stopAudio();
     closeCapture(captureRef.current);
     captureRef.current = null;
+  };
+
+  const end = () => {
+    teardownMedia();
+    setMuted(false);
     setStage("ended");
     setStatus("Call ended");
   };
@@ -523,11 +527,18 @@ export function EmployeeTestCall({ agent }: { agent: Agent }) {
 
   React.useEffect(() => {
     // A different employee means a different call; leave nothing running.
-    end();
-    setTurns([]);
-    setError(null);
-    setStatus("Ready");
-    setStage("idle");
+    teardownMedia();
+    const timer = window.setTimeout(() => {
+      setMuted(false);
+      setTurns([]);
+      setError(null);
+      setStatus("Ready");
+      setStage("idle");
+    }, 0);
+    return () => {
+      window.clearTimeout(timer);
+      teardownMedia();
+    };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [agent.id]);
 

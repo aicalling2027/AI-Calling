@@ -157,8 +157,11 @@ export function LeadIntegrations() {
   }, []);
 
   React.useEffect(() => {
-    void refreshSources();
-    void refreshRows();
+    const timer = window.setTimeout(() => {
+      void refreshSources();
+      void refreshRows();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [refreshSources, refreshRows]);
 
   const byProvider = new Map(rows.map((row) => [row.provider, row]));

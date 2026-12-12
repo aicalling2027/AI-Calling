@@ -38,13 +38,13 @@ def _engine_kwargs() -> dict[str, Any]:
         # sleep from hitting a dead socket.
         kwargs["pool_recycle"] = 1800
         if settings.database_url.startswith("postgresql+pg8000://"):
-            connect_args: dict[str, Any] = {"timeout": 10}
+            connect_args: dict[str, Any] = {"timeout": 30}
             if "@localhost" not in settings.database_url and "@127.0.0.1" not in settings.database_url:
                 connect_args["ssl_context"] = True
             kwargs["connect_args"] = connect_args
         else:
             connect_args = {
-                "connect_timeout": 10,
+                "connect_timeout": 30,
                 "application_name": "ownai-backend",
             }
             if settings.is_pooled_postgres:

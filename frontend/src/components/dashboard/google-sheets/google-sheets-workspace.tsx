@@ -121,7 +121,10 @@ export function GoogleSheetsWorkspace({
   }, [onSourcesChanged]);
 
   React.useEffect(() => {
-    void refresh();
+    const timer = window.setTimeout(() => {
+      void refresh();
+    }, 0);
+    return () => window.clearTimeout(timer);
   }, [refresh]);
 
   const openAdd = () => {
@@ -578,7 +581,7 @@ export function GoogleSheetsWorkspace({
                   ))}
                 </div>
                 <p className="text-xs text-ink-soft/80">
-                  Auto matches the sheet's header names. A fixed mapping is saved with
+                  Auto matches the sheet&apos;s header names. A fixed mapping is saved with
                   the sheet and used on every import.
                 </p>
               </div>
