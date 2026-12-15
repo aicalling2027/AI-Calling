@@ -500,9 +500,7 @@ export function SiteHeader() {
           </div>
 
           <div className="flex shrink-0 items-center gap-2.5">
-            {auth.status === "signed-in" ? (
-              <AuthNav />
-            ) : (
+            {auth.status === "signed-out" ? (
               <button
                 type="button"
                 suppressHydrationWarning
@@ -512,6 +510,8 @@ export function SiteHeader() {
                 <UserRound className="size-4 text-[#525B6C]" aria-hidden />
                 Sign in
               </button>
+            ) : (
+              <AuthNav auth={auth} />
             )}
 
             <button
@@ -634,7 +634,7 @@ export function SiteHeader() {
               Start free
               <ArrowRight className="size-4" aria-hidden />
             </button>
-            <AuthNavMobile />
+            <AuthNavMobile auth={auth} />
           </div>
         </Container>
       </MobileMenu>

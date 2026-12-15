@@ -9,7 +9,7 @@ import { UserAvatar } from "@/components/auth/user-avatar";
 import { buttonVariants } from "@/components/ui/button";
 import { FlowButton } from "@/components/ui/flow-button";
 import { createClient } from "@/lib/supabase/client";
-import { useAuthUser } from "@/lib/supabase/use-auth-user";
+import { type AuthState, useAuthUser } from "@/lib/supabase/use-auth-user";
 import { userDisplayName } from "@/lib/user";
 import { cn } from "@/lib/utils";
 
@@ -27,8 +27,9 @@ function useSignOut() {
 }
 
 /** Desktop header control: "Sign in" when anonymous, profile menu when signed in. */
-export function AuthNav() {
-  const auth = useAuthUser();
+export function AuthNav({ auth: providedAuth }: { auth?: AuthState } = {}) {
+  const hookedAuth = useAuthUser(!providedAuth);
+  const auth = providedAuth ?? hookedAuth;
   const signOut = useSignOut();
   const pathname = usePathname();
   // Stamping the pathname closes the menu on navigation without an effect.
@@ -169,8 +170,9 @@ export function AuthNav() {
 }
 
 /** Mobile drawer equivalent: a profile card instead of a popover. */
-export function AuthNavMobile() {
-  const auth = useAuthUser();
+export function AuthNavMobile({ auth: providedAuth }: { auth?: AuthState } = {}) {
+  const hookedAuth = useAuthUser(!providedAuth);
+  const auth = providedAuth ?? hookedAuth;
   const signOut = useSignOut();
 
   if (auth.status === "loading") {

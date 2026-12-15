@@ -61,9 +61,11 @@ export default async function LoginPage({
   if (isSupabaseConfigured) {
     const supabase = await createClient();
     if (supabase) {
-      const { data } = await supabase.auth.getClaims();
+      // Match dashboard/account's `getUser()` check so an expired or revoked
+      // session cannot bounce between `/login` and `/dashboard`.
+      const { data } = await supabase.auth.getUser();
       // A recovery link signs the user in, so that view must stay reachable.
-      if (data && view !== "reset-password") {
+      if (data.user && view !== "reset-password") {
         redirect(next);
       }
     }

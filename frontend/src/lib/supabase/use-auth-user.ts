@@ -17,7 +17,7 @@ export type AuthState =
  * (`loading` when configured, demo `signed-in` otherwise) so server and client
  * markup match; the real session arrives after hydration.
  */
-export function useAuthUser(): AuthState {
+export function useAuthUser(enabled = true): AuthState {
   const [state, setState] = useState<AuthState>(() =>
     isSupabaseConfigured
       ? { status: "loading" }
@@ -25,6 +25,7 @@ export function useAuthUser(): AuthState {
   );
 
   useEffect(() => {
+    if (!enabled) return;
     const supabase = createClient();
     if (!supabase) return;
 
@@ -61,7 +62,7 @@ export function useAuthUser(): AuthState {
       active = false;
       data.subscription.unsubscribe();
     };
-  }, []);
+  }, [enabled]);
 
   return state;
 }
